@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Undangan Pernikahan</title>
+  <meta name="description" content="Undangan pernikahan digital">
+  <meta name="theme-color" content="#7a1f2b">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="locked">
+
+  <!-- ===================== COVER ===================== -->
+  <section id="cover" class="cover">
+    <div class="cover-bg" id="coverBg"></div>
+    <div class="cover-overlay"></div>
+    <span class="orn orn-tl"></span><span class="orn orn-bl"></span>
+    <div class="cover-content">
+      <div class="cover-head">
+        <div class="gonjong"></div>
+        <p class="cover-small" id="coverLabel">The Wedding of</p>
+        <h1 class="script cover-names"><span id="coverBride"></span> <i>&amp;</i> <span id="coverGroom"></span></h1>
+        <p class="cover-date" id="coverDate"></p>
+      </div>
+
+      <!-- Amplop: klik segel / amplop untuk membuka -->
+      <div class="envelope" id="envelope">
+        <svg class="env-back" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="100"/></svg>
+        <div class="env-flap">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 100,0 50,100"/></svg>
+        </div>
+        <div class="env-letter">
+          <p class="let-small">Undangan Pernikahan</p>
+          <p class="let-names script"><span class="brideName"></span> &amp; <span class="groomName"></span></p>
+          <p class="let-date" id="letterDate"></p>
+        </div>
+        <svg class="env-pocket" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="0,0 50,55 100,0 100,100 0,100"/>
+          <polyline points="0,100 50,55 100,100"/>
+        </svg>
+        <div class="env-to"><span>Kepada Yth.</span><b id="guestName">Tamu Undangan</b></div>
+        <button id="openBtn" class="env-seal" type="button" aria-label="Buka Undangan"><span id="sealText">S&amp;R</span></button>
+      </div>
+      <p class="env-hint">Ketuk segel untuk membuka undangan</p>
+    </div>
+  </section>
+
+  <!-- ===================== KONTEN UTAMA ===================== -->
+  <main id="main" class="main hidden">
+
+    <!-- Hero -->
+    <section class="hero section" id="home">
+      <span class="orn orn-tl"></span><span class="orn orn-bl"></span>
+      <div class="gonjong"></div>
+      <p class="cover-small reveal" id="heroLabel">Kami Mengundang Anda</p>
+      <h2 class="script big reveal"><span class="brideName"></span> &amp; <span class="groomName"></span></h2>
+      <p class="hero-date reveal" id="heroDate"></p>
+      <blockquote class="quote reveal">
+        <p id="heroQuote"></p>
+        <cite id="heroQuoteSource"></cite>
+      </blockquote>
+      <p class="proverb reveal" id="proverb"></p>
+    </section>
+
+    <!-- Mempelai -->
+    <section class="couple section alt" id="couple">
+      <h2 class="title reveal">Mempelai</h2>
+      <p class="subtitle reveal">Bismillahirrahmanirrahim. Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami:</p>
+      <div class="couple-wrap">
+        <article class="person reveal">
+          <div class="photo-frame"><img id="bridePhoto" alt="Foto mempelai wanita"></div>
+          <p class="role" id="brideRole"></p>
+          <h3 class="script" id="brideFull"></h3>
+          <p id="brideParents"></p>
+          <a class="ig" id="brideIg" target="_blank" rel="noopener"></a>
+        </article>
+        <div class="amp script reveal">&amp;</div>
+        <article class="person reveal">
+          <div class="photo-frame"><img id="groomPhoto" alt="Foto mempelai pria"></div>
+          <p class="role" id="groomRole"></p>
+          <h3 class="script" id="groomFull"></h3>
+          <p id="groomParents"></p>
+          <a class="ig" id="groomIg" target="_blank" rel="noopener"></a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Countdown -->
+    <section class="countdown-sec section" id="countdown">
+      <h2 class="title reveal">Menuju Hari Bahagia</h2>
+      <div class="countdown reveal" id="countdownBox">
+        <div><b id="cdDays">00</b><span>Hari</span></div>
+        <div><b id="cdHours">00</b><span>Jam</span></div>
+        <div><b id="cdMins">00</b><span>Menit</span></div>
+        <div><b id="cdSecs">00</b><span>Detik</span></div>
+      </div>
+      <a class="btn reveal" id="saveDate" target="_blank" rel="noopener">&#128197; Simpan ke Kalender</a>
+    </section>
+
+    <!-- Acara -->
+    <section class="events section alt" id="events">
+      <h2 class="title reveal">Rangkaian Acara</h2>
+      <div class="events-wrap" id="eventsWrap"></div>
+    </section>
+
+    <!-- Kisah -->
+    <section class="story section" id="story">
+      <h2 class="title reveal">Kisah Kami</h2>
+      <div class="timeline" id="timeline"></div>
+    </section>
+
+    <!-- Galeri -->
+    <section class="gallery section alt" id="gallery">
+      <h2 class="title reveal">Galeri</h2>
+      <div class="slider reveal" id="slider" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Galeri foto">
+        <div class="slides" id="slides"></div>
+        <button type="button" class="sl-btn sl-prev" aria-label="Foto sebelumnya">&#10094;</button>
+        <button type="button" class="sl-btn sl-next" aria-label="Foto berikutnya">&#10095;</button>
+        <span class="sl-count" id="slCount"></span>
+        <button type="button" class="sl-play" id="slPlay" aria-label="Jeda / putar slideshow"></button>
+        <div class="sl-progress"><i id="slBar"></i></div>
+      </div>
+      <div class="sl-thumbs" id="slThumbs"></div>
+    </section>
+
+    <!-- Video -->
+    <section class="video-sec section" id="videoSec">
+      <h2 class="title reveal">Video Prewedding</h2>
+      <div class="video-box reveal" id="videoBox"></div>
+    </section>
+
+    <!-- RSVP -->
+    <section class="rsvp section alt" id="rsvp">
+      <h2 class="title reveal">Konfirmasi Kehadiran</h2>
+      <p class="subtitle reveal">Mohon konfirmasi kehadiran Anda. Pesan akan dikirim lewat WhatsApp.</p>
+      <form id="rsvpForm" class="form reveal">
+        <label>Nama
+          <input type="text" id="rsvpName" required placeholder="Nama lengkap">
+        </label>
+        <label>Kehadiran
+          <select id="rsvpStatus" required>
+            <option value="Hadir">Insya Allah, saya hadir</option>
+            <option value="Tidak Hadir">Maaf, saya tidak bisa hadir</option>
+            <option value="Masih Ragu">Masih belum pasti</option>
+          </select>
+        </label>
+        <label>Ucapan & Doa
+          <textarea id="rsvpMsg" rows="4" placeholder="Tulis ucapan dan doa untuk mempelai"></textarea>
+        </label>
+        <button type="submit" class="btn">Kirim Langsung</button>
+      </form>
+      <div class="guestbook-wrap reveal">
+        <div class="guestbook-heading">
+          <span class="guestbook-kicker">Salam &amp; doa restu</span>
+          <h3 class="script">Ucapan untuk Kedua Mempelai</h3>
+          <p>Doa baik dari keluarga dan sahabat menjadi kenangan indah bagi kami.</p>
+        </div>
+        <div id="guestbookList" class="guestbook-list" aria-live="polite">
+          <p class="guestbook-empty">Jadilah yang pertama menyampaikan ucapan dan doa.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hadiah -->
+    <section class="gift section" id="gift">
+      <h2 class="title reveal">Amplop Digital</h2>
+      <p class="subtitle reveal">Doa restu Anda adalah hadiah terbaik. Namun jika ingin memberikan tanda kasih, dapat melalui:</p>
+      <div class="gift-wrap" id="giftWrap"></div>
+    </section>
+
+    <!-- Penutup -->
+    <footer class="closing section">
+      <div class="gonjong"></div>
+      <p class="reveal" id="closingText"></p>
+      <p class="reveal">Wassalamu'alaikum Warahmatullahi Wabarakatuh</p>
+      <h2 class="script big reveal"><span class="brideName"></span> &amp; <span class="groomName"></span></h2>
+      <p class="hashtag reveal" id="hashtag"></p>
+    </footer>
+  </main>
+
+  <!-- Navigasi bawah -->
+  <nav class="bottom-nav hidden" id="bottomNav">
+    <a href="#home" title="Beranda">&#8962;</a>
+    <a href="#couple" title="Mempelai">&#9825;</a>
+    <a href="#events" title="Acara">&#128197;</a>
+    <a href="#gallery" title="Galeri">&#128247;</a>
+    <a href="#rsvp" title="RSVP">&#9993;</a>
+  </nav>
+
+  <!-- Tombol musik -->
+  <button id="musicBtn" class="music-btn hidden" aria-label="Putar / jeda musik">&#9835;</button>
+
+  <!-- Audio -->
+  <audio id="bgMusic" loop preload="auto"></audio>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <button class="lb-close" aria-label="Tutup">&times;</button>
+    <button class="lb-prev" aria-label="Sebelumnya">&#10094;</button>
+    <img id="lbImg" alt="">
+    <button class="lb-next" aria-label="Berikutnya">&#10095;</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>

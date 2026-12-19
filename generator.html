@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembuat Link Undangan</title>
+  <style>
+    :root { --primary:#7a1f2b; --accent:#b8924a; --bg:#faf6ef; --text:#2b2326; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.5; }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    h1 { color: var(--primary); margin-bottom: 4px; }
+    .hint { color: #7d7074; font-size: .9rem; margin-top: 0; }
+    label { display: block; font-weight: 600; margin: 18px 0 6px; }
+    input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #d9ccb6; border-radius: 10px; font: inherit; background: #fff; }
+    textarea { min-height: 180px; font-family: ui-monospace, monospace; font-size: .9rem; }
+    button { background: var(--primary); color: #fff; border: 0; border-radius: 30px; padding: 10px 20px; font: inherit; cursor: pointer; }
+    button:hover { opacity: .9; }
+    button.alt { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #fff; border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; font-size: .88rem; vertical-align: middle; }
+    th { background: #f0e8da; }
+    td.link { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    td button { padding: 6px 12px; font-size: .8rem; margin-right: 4px; }
+    .wa { background: #25d366; }
+    .count { margin-top: 18px; font-weight: 600; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pembuat Link Undangan</h1>
+  <p class="hint">Tempel daftar tamu, klik Buat Link, lalu kirim satu per satu lewat WhatsApp atau salin semuanya.</p>
+
+  <label for="baseUrl">Alamat undangan (setelah di-hosting)</label>
+  <input id="baseUrl" placeholder="https://namaanda.netlify.app/">
+
+  <label for="names">Daftar tamu (satu baris satu tamu)</label>
+  <textarea id="names" placeholder="Bapak Andi & Keluarga, 081234567890
+Ibu Siti Aminah, 085678901234
+Teman Kantor Budi
+Keluarga Besar Pak Rahman"></textarea>
+  <p class="hint">Nomor WhatsApp boleh ditulis setelah koma (opsional). Kalau ada nomor, tombol WhatsApp langsung membuka chat tamu tersebut.</p>
+
+  <label for="msg">Pesan pembuka WhatsApp</label>
+  <textarea id="msg" style="min-height:130px;font-family:inherit">Assalamu'alaikum Warahmatullahi Wabarakatuh
+
+Kepada Yth. {nama}
+
+Dengan memohon rahmat Allah SWT, kami mengundang Anda untuk hadir di acara pernikahan kami. Detail acara ada di link berikut:
+
+{link}
+
+Merupakan kebahagiaan bagi kami apabila Anda berkenan hadir dan memberikan doa restu.
+
+Terima kasih.</textarea>
+  <p class="hint">{nama} dan {link} akan diganti otomatis untuk setiap tamu.</p>
+
+  <div class="row">
+    <button id="gen">Buat Link</button>
+    <button id="copyAll" class="alt">Salin Semua</button>
+    <button id="csv" class="alt">Unduh CSV</button>
+  </div>
+
+  <p class="count" id="count"></p>
+  <table id="tbl" hidden>
+    <thead><tr><th>#</th><th>Nama</th><th>Link</th><th>Aksi</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  let guests = [];
+
+  // Ingat isian terakhir di browser ini
+  try {
+    $('baseUrl').value = localStorage.getItem('gen_base') || '';
+    const n = localStorage.getItem('gen_names'); if (n) $('names').value = n;
+  } catch (e) {}
+
+  const normPhone = (p) => {
+    p = (p || '').replace(/[^\d]/g, '');
+    if (p.startsWith('0')) p = '62' + p.slice(1);
+    return p;
+  };
+
+  function build() {
+    let base = $('baseUrl').value.trim();
+    if (!base) { alert('Isi alamat undangan dulu.'); return; }
+    base = base.split('?')[0];
+    try { localStorage.setItem('gen_base', base); localStorage.setItem('gen_names', $('names').value); } catch (e) {}
+
+    guests = $('names').value.split('\n').map((l) => l.trim()).filter(Boolean).map((line) => {
+      const i = line.lastIndexOf(',');
+      let name = line, phone = '';
+      if (i > -1 && /^[\d\s+\-]{8,}$/.test(line.slice(i + 1).trim())) {
+        name = line.slice(0, i).trim();
+        phone = normPhone(line.slice(i + 1));
+      }
+      return { name, phone, link: base + '?to=' + encodeURIComponent(name).replace(/%20/g, '+') };
+    });
+    render();
+  }
+
+  function waText(g) {
+    return $('msg').value.replace(/\{nama\}/g, g.name).replace(/\{link\}/g, g.link);
+  }
+
+  function render() {
+    const tb = $('tbl').querySelector('tbody');
+    tb.innerHTML = '';
+    guests.forEach((g, i) => {
+      const tr = document.createElement('tr');
+      const cells = [i + 1, g.name, g.link].map((v, k) => {
+        const td = document.createElement('td'); td.textContent = v; if (k === 2) td.className = 'link'; return td;
+      });
+      const act = document.createElement('td');
+      const cp = document.createElement('button'); cp.textContent = 'Salin';
+      cp.onclick = () => navigator.clipboard.writeText(g.link).then(() => { cp.textContent = 'Tersalin'; setTimeout(() => cp.textContent = 'Salin', 1200); });
+      const wa = document.createElement('button'); wa.textContent = 'WhatsApp'; wa.className = 'wa';
+      wa.onclick = () => window.open('https://wa.me/' + g.phone + '?text=' + encodeURIComponent(waText(g)), '_blank');
+      act.append(cp, wa);
+      tr.append(...cells, act);
+      tb.appendChild(tr);
+    });
+    $('tbl').hidden = !guests.length;
+    $('count').textContent = guests.length ? guests.length + ' link undangan siap dikirim.' : '';
+  }
+
+  $('gen').onclick = build;
+  $('copyAll').onclick = () => {
+    if (!guests.length) return alert('Buat link dulu.');
+    navigator.clipboard.writeText(guests.map((g) => g.name + '\t' + g.link).join('\n'));
+    $('count').textContent = 'Semua link tersalin (format: nama [tab] link).';
+  };
+  $('csv').onclick = () => {
+    if (!guests.length) return alert('Buat link dulu.');
+    const q = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+    const rows = [['Nama', 'Nomor WA', 'Link'].map(q).join(',')]
+      .concat(guests.map((g) => [g.name, g.phone, g.link].map(q).join(',')));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'daftar-undangan.csv'; a.click();
+  };
+})();
+</script>
+</body>
+</html>
