@@ -2,6 +2,15 @@
    LOGIKA UNDANGAN - biasanya tidak perlu diubah.
    Semua isi diatur lewat js/config.js
    ========================================================= */
+
+/* ---------- Koneksi Supabase ---------- */
+
+const SUPABASE_URL = "https://ysbzttvvlgxbpdwtyiny.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_JKEtIHVZQqx_92KP2QaxeA_N11olR1p";
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 (function () {
   "use strict";
   const C = CONFIG;
@@ -430,70 +439,150 @@
   const timer = setInterval(tick, 1000);
   tick();
 
-  /* ---------- Buku tamu: kirim langsung, tanpa WhatsApp ---------- */
-  const guestbookKey =
-    "wedding-guestbook-" + C.bride.nickname + "-" + C.groom.nickname;
+  /* ---------- RSVP dan Buku Tamu menggunakan Supabase ---------- */
+
   const guestbookList = $("guestbookList");
+  const rsvpForm = $("rsvpForm");
 
-  function loadGuestbook() {
-    let entries = [];
-    try {
-      entries = JSON.parse(localStorage.getItem(guestbookKey) || "[]");
-    } catch (_) {}
-    if (!Array.isArray(entries)) entries = [];
-    guestbookList.innerHTML = entries.length
-      ? entries
-          .slice()
-          .reverse()
-          .map(
-            (entry) => `
-      <article class="guestbook-entry">
-        <div class="guestbook-avatar">${esc((entry.name || "?").trim().charAt(0).toUpperCase())}</div>
-        <div class="guestbook-entry-body">
-          <div class="guestbook-entry-top"><strong>${esc(entry.name)}</strong><span>${esc(entry.date)}</span></div>
-          <span class="guestbook-status">${esc(entry.status)}</span>
-          <p>${esc(entry.message || "Semoga menjadi keluarga yang sakinah, mawaddah, warahmah.")}</p>
-        </div>
-        <span class="guestbook-sparkle">✦</span>
-      </article>`,
-          )
-          .join("")
-      : '<p class="guestbook-empty">Jadilah yang pertama menyampaikan ucapan dan doa.</p>';
+  // Format tanggal dari database
+  function formatTanggal(tanggal) {
+    return new Date(tanggal).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   }
-  loadGuestbook();
 
-  $("rsvpForm").addEventListener("submit", (e) => {
+  // Menampilkan ucapan dari Supabase
+  async function loadGuestbook() {
+    guestbookList.innerHTML = '<p class="guestbook-empty">Memuat ucapan...</p>';
+
+    const { data, error } = await supabaseClient
+      .from("konfirmasi_kehadiran")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Gagal mengambil data:", error);
+
+      guestbookList.innerHTML =
+        '<p class="guestbook-empty">Ucapan belum dapat dimuat. Silakan coba kembali.</p>';
+
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      guestbookList.innerHTML =
+        '<p class="guestbook-empty">Jadilah yang pertama menyampaikan ucapan dan doa.</p>';
+
+      return;
+    }
+
+    guestbookList.innerHTML = data
+      .map(
+        (entry) => `
+        <article class="guestbook-entry">
+          <div class="guestbook-avatar">
+            ${esc((entry.nama || "?").trim().charAt(0).toUpperCase())}
+          </div>
+
+          <div class="guestbook-entry-body">
+            <div class="guestbook-entry-top">
+              <strong>${esc(entry.nama)}</strong>
+              <span>${esc(formatTanggal(entry.created_at))}</span>
+            </div>
+
+            <span class="guestbook-status">
+              ${esc(entry.status)}
+            </span>
+
+            <p>${esc(
+              entry.ucapan ||
+                "Semoga menjadi keluarga yang sakinah, mawaddah, warahmah.",
+            )}</p>
+          </div>
+
+          <span class="guestbook-sparkle">✦</span>
+        </article>
+      `,
+      )
+      .join("");
+  }
+
+  // Mengirim RSVP dan ucapan ke Supabase
+  rsvpForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+
     const name = $("rsvpName").value.trim();
     const status = $("rsvpStatus").value;
     const message = $("rsvpMsg").value.trim();
-    if (!name) return;
-    let entries = [];
+
+    if (!name) {
+      toast("Silakan masukkan nama Anda");
+      return;
+    }
+
+    if (name.length < 2 || name.length > 100) {
+      toast("Nama harus terdiri dari 2 sampai 100 karakter");
+      return;
+    }
+
+    if (message.length > 1000) {
+      toast("Ucapan maksimal 1000 karakter");
+      return;
+    }
+
+    const submitButton = rsvpForm.querySelector('button[type="submit"]');
+
+    const buttonText = submitButton.textContent;
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Mengirim...";
+
     try {
-      entries = JSON.parse(localStorage.getItem(guestbookKey) || "[]");
-    } catch (_) {}
-    if (!Array.isArray(entries)) entries = [];
-    entries.push({
-      name,
-      status,
-      message,
-      date: new Date().toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }),
-    });
-    try {
-      localStorage.setItem(guestbookKey, JSON.stringify(entries.slice(-100)));
-      loadGuestbook();
-      $("rsvpForm").reset();
-      if (guest) $("rsvpName").value = guest;
-      toast("Ucapan berhasil ditambahkan");
-      guestbookList.scrollIntoView({ behavior: "smooth", block: "center" });
-    } catch (_) {
-      toast("Penyimpanan browser tidak tersedia");
+      const { error } = await supabaseClient
+        .from("konfirmasi_kehadiran")
+        .insert([
+          {
+            nama: name,
+            status: status,
+            ucapan: message,
+          },
+        ]);
+
+      if (error) {
+        console.error("Gagal menyimpan RSVP:", error);
+        toast("Gagal mengirim konfirmasi. Silakan coba kembali.");
+        return;
+      }
+
+      // Muat ulang daftar ucapan dari database
+      await loadGuestbook();
+
+      // Kosongkan formulir
+      rsvpForm.reset();
+
+      if (guest) {
+        $("rsvpName").value = guest;
+      }
+
+      toast("Konfirmasi dan ucapan berhasil dikirim!");
+
+      guestbookList.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    } catch (error) {
+      console.error("Kesalahan koneksi Supabase:", error);
+      toast("Koneksi bermasalah. Silakan coba kembali.");
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = buttonText;
     }
   });
+
+  // Tampilkan ucapan saat halaman dibuka
+  loadGuestbook();
 
   /* ---------- Musik ---------- */
   const audio = $("bgMusic"),

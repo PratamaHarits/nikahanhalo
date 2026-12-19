@@ -129,12 +129,6 @@ const CONFIG = {
       "Jalan Alai Timur No. 23a, RT.1/RW.9, Alai Parak Kopi, Padang Utara, Kota Padang, Sumatera Barat",
   },
 
-  /* ---------- RSVP via WhatsApp ---------- */
-  rsvp: {
-    // Nomor tujuan tanpa tanda +, diawali 62
-    whatsappNumber: "6281234567890",
-  },
-
   /* ---------- Penutup ---------- */
   closing:
     "Dengan hormat, kami mangundang Bapak/Ibu/Saudara/i untuak hadir pado acara baralek kami. Kehadiran jo doa restu Bapak/Ibu/Saudara/i adolah kebahagiaan bagi kami. Tarimo kasih.",
