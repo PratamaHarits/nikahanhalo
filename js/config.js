@@ -15,7 +15,7 @@ const CONFIG = {
     nickname: "Loli",
     role: "Anak Daro",
     fullName: "Loli Pratiwi, S.T",
-    parents: "Putri dari Bapak Erwan Efendi & Ibu Idrawati",
+    parents: "Putri Bungsu dari Bapak Erwan Efendi & Ibu Idrawati",
     photo: "assets/images/bride.jpeg",
     instagram: "@loliprtw",
   },
@@ -23,7 +23,7 @@ const CONFIG = {
     nickname: "Harits",
     role: "Marapulai",
     fullName: "Muhammad Harits Pratama, S.Kom, M.Kom",
-    parents: "Putra dari Bapak Ramadhanus & Ibu Suciati Sulaiman",
+    parents: "Putra Tunggal dari Bapak Ramadhanus & Ibu Suciati Sulaiman",
     photo: "assets/images/groom.jpeg",
     instagram: "@pratama_rits",
   },
@@ -57,7 +57,7 @@ const CONFIG = {
     {
       title: "Baralek (Resepsi)",
       dateText: "Minggu, 04 Juli 2027",
-      timeText: "08.00 WIB - 10.00 WIB",
+      timeText: "11.00 WIB - 16.00 WIB",
       place: "Gedung UIN Lubuk Lintah Padang",
       address:
         "Jl. Prof. Mahmud Yunus Lubuk Lintah, Anduring, Kec. Kuranji, Kota Padang, Sumatera Barat",
