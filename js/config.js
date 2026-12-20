@@ -4,16 +4,16 @@
    Semua gambar / video / musik taruh di folder /assets
    ========================================================= */
 const CONFIG = {
-  /* ---------- Tulisan pembuka (kosongkan "" untuk memakai bawaan) ---------- */
-  coverLabel: "Undangan Baralek",
-  heroLabel: "Kami Mangundang Anda",
-  proverb:
-    "Adat basandi syarak, syarak basandi Kitabullah. Syarak mangato, adat mamakai.",
+  /* ---------- Umum ---------- */
+  timezone: "Asia/Jakarta", // dipakai untuk menampilkan tanggal
+  coverLabel: "The Wedding of",
+  heroLabel: "Kami Mengundang Anda",
+  tagline: "Two hearts, one beautiful story",
 
   /* ---------- Data Mempelai ---------- */
   bride: {
     nickname: "Loli",
-    role: "Anak Daro",
+    role: "Mempelai Wanita",
     fullName: "Loli Pratiwi, S.T",
     parents: "Putri Bungsu dari Bapak Erwan Efendi & Ibu Idrawati",
     photo: "assets/images/bride.jpeg",
@@ -21,27 +21,38 @@ const CONFIG = {
   },
   groom: {
     nickname: "Harits",
-    role: "Marapulai",
+    role: "Mempelai Pria",
     fullName: "Muhammad Harits Pratama, S.Kom, M.Kom",
     parents: "Putra Tunggal dari Bapak Ramadhanus & Ibu Suciati Sulaiman",
     photo: "assets/images/groom.jpeg",
     instagram: "@pratama_rits",
   },
 
-  /* ---------- Cover & Hero ---------- */
+  /* ---------- Cover (halaman amplop) ---------- */
   cover: {
-    // Pilih "image" atau "video" untuk latar halaman pembuka
-    backgroundType: "image",
+    backgroundType: "image", // "image" atau "video"
     image: "assets/images/cover-prewedding.jpeg",
     video: "assets/video/cover.mp4",
+    letterPhoto: "assets/images/cover-prewedding.jpeg", // foto di dalam surat
   },
+
+  /* ---------- Foto Hero (3 foto di bagian atas) ---------- */
+  // Kosongkan "" untuk memakai foto mempelai / cover otomatis
+  heroPhotos: {
+    left: "assets/images/bride.jpeg",
+    center: "assets/images/cover-prewedding.jpeg",
+    right: "assets/images/groom.jpeg",
+  },
+  closingPhoto: "assets/images/gallery-1.jpg", // latar penutup
+
   heroQuote:
     "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya.",
   heroQuoteSource: "QS. Ar-Rum : 21",
 
   /* ---------- Tanggal Acara ---------- */
-  // Format: "YYYY-MM-DDTHH:MM:SS" (waktu setempat)
-  weddingDate: "2027-07-04T08:00:00",
+  // Format ISO + zona waktu. WIB = +07:00, WITA = +08:00, WIT = +09:00
+  weddingDate: "2027-07-04T08:00:00+07:00",
+  weddingEnd: "2027-07-04T16:00:00+07:00", // untuk tombol "Simpan ke Kalender"
 
   /* ---------- Rangkaian Acara ---------- */
   events: [
@@ -55,7 +66,7 @@ const CONFIG = {
       mapUrl: "https://maps.app.goo.gl/QR9fQMayJVJ9EM9P9",
     },
     {
-      title: "Baralek (Resepsi)",
+      title: "Resepsi Pernikahan",
       dateText: "Minggu, 04 Juli 2027",
       timeText: "11.00 WIB - 16.00 WIB",
       place: "Gedung UIN Lubuk Lintah Padang",
@@ -65,33 +76,36 @@ const CONFIG = {
     },
   ],
 
-  /* ---------- Kisah Cinta ---------- */
+  /* ---------- Kisah Cinta (photo opsional) ---------- */
   story: [
     {
       year: "2025",
       title: "Titik Temu",
-      text: "Setiap buku memiliki lembar, dan lembaran pertama di buku ini tertulis pada tahun 2025. Di Kota ini kota yang kental akan adat budanyanya, dengan harapan menyambung hidup dan memulai perjalanan baru, takdir mempertemukan kami di sebuah stasiun kereta. Siapa sangka, di riuh langkah penumpang dan kereta yang datang silih berganti, tersirat sebuah pertemuan yang kelak menjadi titik temu dua hati. Sebuah perjumpaan sederhana yang tanpa kami sadari, menjadi awal dari cerita yang begitu istimewa.",
+      photo: "assets/images/gallery-2.JPG",
+      text: "Setiap buku memiliki lembar pertama, dan lembar pertama buku kami tertulis pada tahun 2025. Dengan harapan memulai perjalanan baru, takdir mempertemukan kami di sebuah stasiun kereta. Siapa sangka, di tengah riuh langkah penumpang dan kereta yang datang silih berganti, tersimpan sebuah pertemuan yang kelak menjadi titik temu dua hati.",
     },
     {
       year: "2026",
       title: "Niat yang Baik",
-      text: "Dalam hangatnya suasana Idulfitri, konon katanya adalah hari yang penuh keberkahan dan kebahagiaan, kami memantapkan hati untuk melangkah ke arah yang lebih pasti. Dengan bekal ridha Allah SWT dan niat yang tulus, kami memberanikan diri untuk bersilaturahmi kepada kedua orang tua. Alhamdulillah, niat yang baik juga diterima dengan baik. Dari pertemuan ini, terjalinlah silaturahmi yang lebih luas, mempertemukan dua keluarga dalam doa, harapan, dan restu untuk perjalanan kami selanjutnya.",
+      photo: "assets/images/gallery-3.jpeg",
+      text: "Di hangatnya suasana Idulfitri, kami memantapkan hati untuk melangkah ke arah yang lebih pasti. Dengan bekal ridha Allah SWT dan niat yang tulus, kami memberanikan diri bersilaturahmi kepada kedua orang tua. Alhamdulillah, niat baik itu disambut dengan baik, dan terjalinlah silaturahmi yang lebih luas antara dua keluarga.",
     },
     {
       year: "2027",
-      title: "Syarak Mangato, Adat Mamakai",
-      text: "Adat basandi syarak, syarak basandi Kitabullah. Syarak mangato, adat mamakai. Falsafah luhur Minang inilah yang kami pegang dalam  niat baik kami. Pada hari Sabtu, tepatnya pada tanggal 9 Januari 2027, sebuah hari yang kelak akan selalu kami kenang, keluarga besar kami berkumpul dengan maksud dan tujuan yang sama. Bukan sekadar pertemuan dua keluarga, melainkan penyatuan doa, harapan, serta restu untuk mengiringi langkah kami menuju ikatan yang lebih sakral. Karena bagi kami, cinta bukan hanya tentang dua hati, tetapi juga tentang restu dan doa dari keluarga.",
+      title: "Dua Keluarga Bertemu",
+      photo: "assets/images/gallery-4.jpeg",
+      text: "Pada Sabtu, 9 Januari 2027, keluarga besar kami berkumpul dengan satu maksud dan tujuan. Bukan sekadar pertemuan dua keluarga, melainkan penyatuan doa, harapan, dan restu untuk mengiringi langkah kami menuju ikatan yang lebih sakral.",
     },
     {
       year: "2027",
       title: "Separuh Agama",
-      text: "Buku ini tidak akan kami tutup, justru pada hari ini kami menuliskan kisah bersama pada lembar buku kami. Dua perjalanan yang dahulu berjalan sendiri, kini memilih untuk melangkah seiring, dalam satu tujuan dan satu doa. Di hari yang penuh kebahagiaan ini, dan dengan segala kerendahan hati, kami memohon ridha Allah SWT agar senantiasa melimpahkan keberkahan dalam perjalanan kami. Sebab hari ini bukanlah akhir dari sebuah kisah cinta, melainkan awal dari janji untuk saling menjaga, mengasihi, dan menyempurnakan separuh agama.",
+      photo: "assets/images/gallery-5.JPG",
+      text: "Dua perjalanan yang dahulu berjalan sendiri, kini memilih melangkah seiring dalam satu tujuan dan satu doa. Hari ini bukan akhir sebuah kisah cinta, melainkan awal janji untuk saling menjaga, mengasihi, dan menyempurnakan separuh agama.",
     },
   ],
 
-  /* ---------- Galeri (tambah / hapus sesuai kebutuhan) ---------- */
-  galleryAutoplay: true, // true = foto berganti otomatis
-  galleryInterval: 4000, // jeda tiap foto (milidetik)
+  /* ---------- Galeri ----------
+     Jumlah foto paling rapi jika kelipatan 6 (6, 12, 18 ...) */
   gallery: [
     "assets/images/gallery-1.jpg",
     "assets/images/gallery-2.JPG",
@@ -104,11 +118,10 @@ const CONFIG = {
   /* ---------- Video Prewedding (opsional) ---------- */
   video: {
     enabled: true,
-    // Pakai salah satu: file lokal atau YouTube
     type: "local", // "local" atau "youtube"
-    src: "assets/video/fotoboth-selfietime-desember-2026.mp4", // jika type = "local"
+    src: "assets/video/fotoboth-selfietime-desember-2026.mp4",
     poster: "assets/images/video-poster.jpg",
-    youtubeId: "", // jika type = "youtube", isi ID video, contoh: "dQw4w9WgXcQ"
+    youtubeId: "",
   },
 
   /* ---------- Musik Latar ---------- */
@@ -129,8 +142,20 @@ const CONFIG = {
       "Jalan Alai Timur No. 23a, RT.1/RW.9, Alai Parak Kopi, Padang Utara, Kota Padang, Sumatera Barat",
   },
 
+  /* ---------- RSVP & Buku Tamu (Supabase) ----------
+     invitationId: isi nama unik per undangan agar ucapan tidak tercampur
+     dengan undangan lain yang memakai database yang sama.
+     Jika diisi, tabel harus punya kolom invitation_id (lihat README.md). */
+  supabase: {
+    url: "https://ysbzttvvlgxbpdwtyiny.supabase.co",
+    key: "sb_publishable_JKEtIHVZQqx_92KP2QaxeA_N11olR1p",
+    table: "konfirmasi_kehadiran",
+    invitationId: "",
+    limit: 100,
+  },
+
   /* ---------- Penutup ---------- */
   closing:
-    "Dengan hormat, kami mangundang Bapak/Ibu/Saudara/i untuak hadir pado acara baralek kami. Kehadiran jo doa restu Bapak/Ibu/Saudara/i adolah kebahagiaan bagi kami. Tarimo kasih.",
-  hashtag: "#NikahanHalo",
+    "Merupakan kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kedua mempelai. Terima kasih atas segala doa dan kehadirannya.",
+  hashtag: "#nikahanhalo",
 };

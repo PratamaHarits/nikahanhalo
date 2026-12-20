@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pembuat Link Undangan</title>
   <style>
-    :root { --primary:#7a1f2b; --accent:#b8924a; --bg:#faf6ef; --text:#2b2326; }
+    :root { --primary:#c2284a; --accent:#c9a45c; --bg:#fff4f5; --text:#2b2326; }
     * { box-sizing: border-box; }
     body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.5; }
     .wrap { max-width: 860px; margin: 0 auto; }
     h1 { color: var(--primary); margin-bottom: 4px; }
     .hint { color: #7d7074; font-size: .9rem; margin-top: 0; }
     label { display: block; font-weight: 600; margin: 18px 0 6px; }
-    input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #d9ccb6; border-radius: 10px; font: inherit; background: #fff; }
+    input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #e6d8cc; border-radius: 10px; font: inherit; background: #fff; }
     textarea { min-height: 180px; font-family: ui-monospace, monospace; font-size: .9rem; }
     button { background: var(--primary); color: #fff; border: 0; border-radius: 30px; padding: 10px 20px; font: inherit; cursor: pointer; }
     button:hover { opacity: .9; }
@@ -20,16 +20,17 @@
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
     table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #fff; border-radius: 10px; overflow: hidden; }
     th, td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; font-size: .88rem; vertical-align: middle; }
-    th { background: #f0e8da; }
+    th { background: #e4edd6; }
     td.link { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     td button { padding: 6px 12px; font-size: .8rem; margin-right: 4px; }
-    .wa { background: #25d366; }
+    .wa { background: #3f5b3c; }
     .count { margin-top: 18px; font-weight: 600; }
   </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Pembuat Link Undangan</h1>
+  <p class="hint"><b>Alat pribadi:</b> jangan ikut di-upload ke hosting undangan.</p>
   <p class="hint">Tempel daftar tamu, klik Buat Link, lalu kirim satu per satu lewat WhatsApp atau salin semuanya.</p>
 
   <label for="baseUrl">Alamat undangan (setelah di-hosting)</label>
@@ -105,7 +106,7 @@ Terima kasih.</textarea>
   }
 
   function waText(g) {
-    return $('msg').value.replace(/\{nama\}/g, g.name).replace(/\{link\}/g, g.link);
+    return $('msg').value.replace(/\{nama\}/g, () => g.name).replace(/\{link\}/g, () => g.link);
   }
 
   function render() {
@@ -137,7 +138,7 @@ Terima kasih.</textarea>
   };
   $('csv').onclick = () => {
     if (!guests.length) return alert('Buat link dulu.');
-    const q = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+    const q = (s) => { s = String(s); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const rows = [['Nama', 'Nomor WA', 'Link'].map(q).join(',')]
       .concat(guests.map((g) => [g.name, g.phone, g.link].map(q).join(',')));
     const a = document.createElement('a');

@@ -2,15 +2,6 @@
    LOGIKA UNDANGAN - biasanya tidak perlu diubah.
    Semua isi diatur lewat js/config.js
    ========================================================= */
-
-/* ---------- Koneksi Supabase ---------- */
-
-const SUPABASE_URL = "https://ysbzttvvlgxbpdwtyiny.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_JKEtIHVZQqx_92KP2QaxeA_N11olR1p";
-
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 (function () {
   "use strict";
   const C = CONFIG;
@@ -20,7 +11,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     if (el) el.textContent = val;
   };
   const esc = (s) =>
-    String(s).replace(
+    String(s ?? "").replace(
       /[&<>"']/g,
       (m) =>
         ({
@@ -31,46 +22,145 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
           "'": "&#39;",
         })[m],
     );
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const reduceMotion =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "#");
 
+  /* ---------- Foto gagal dimuat -> tampilkan latar cantik ---------- */
+  document.addEventListener(
+    "error",
+    (e) => {
+      const t = e.target;
+      if (t && t.tagName === "IMG") {
+        const h = t.closest(".ph");
+        if (h) h.classList.add("noimg");
+      }
+    },
+    true,
+  );
+
+  /* ---------- Bunga dekoratif ---------- */
+  const svgUse = (cls, id) =>
+    `<svg class="f ${cls}"><use href="#${id}"/></svg>`;
+  const CLUSTER = [
+    svgUse("fl1", "leaf"),
+    svgUse("fl2", "leaf"),
+    svgUse("fl3", "leaf"),
+    svgUse("fr1", "rose"),
+    svgUse("fr2", "rose"),
+    svgUse("fd1", "daisy"),
+    svgUse("fb1", "berry"),
+    svgUse("fs1", "sparkle"),
+    svgUse("fs2", "sparkle"),
+  ].join("");
+  const MINI = [
+    svgUse("ml1", "leaf"),
+    svgUse("ml2", "leaf"),
+    svgUse("mr1", "rose"),
+    svgUse("md1", "daisy"),
+    svgUse("mb1", "berry"),
+  ].join("");
+  const DIVIDER =
+    '<i></i><svg class="dv s"><use href="#sparkle"/></svg><svg class="dv l"><use href="#leaf"/></svg>' +
+    '<svg class="dv r"><use href="#rose"/></svg><svg class="dv b"><use href="#berry"/></svg>' +
+    '<svg class="dv r"><use href="#rose"/></svg><svg class="dv l flip"><use href="#leaf"/></svg>' +
+    '<svg class="dv s"><use href="#sparkle"/></svg><i></i>';
+  document.querySelectorAll(".flora").forEach((el) => (el.innerHTML = CLUSTER));
+  document.querySelectorAll(".mini").forEach((el) => (el.innerHTML = MINI));
+  document
+    .querySelectorAll(".divider")
+    .forEach((el) => (el.innerHTML = DIVIDER));
+
+  /* ---------- Kelopak jatuh ---------- */
+  const petalLayer = $("petalLayer");
+  if (petalLayer && !reduceMotion) {
+    const cols = ["#f4768b", "#ffc2cc", "#fff", "#c9dcb0", "#e8566f"];
+    const n = window.innerWidth < 600 ? 12 : 20;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("span");
+      p.className = "petal";
+      const s = rand(10, 22);
+      p.style.cssText =
+        `left:${rand(0, 100)}%;width:${s}px;height:${s}px;color:${cols[i % cols.length]};` +
+        `--dx:${rand(-120, 120)}px;--rot:${rand(300, 720)}deg;` +
+        `animation-duration:${rand(11, 22)}s;animation-delay:${-rand(0, 22)}s`;
+      p.innerHTML = '<svg><use href="#petal"/></svg>';
+      petalLayer.appendChild(p);
+    }
+  }
+
+  /* ---------- Kilau di cover ---------- */
+  const tw = $("coverTwinkles");
+  if (tw) {
+    for (let i = 0; i < 16; i++) {
+      const s = rand(8, 20);
+      const el = document.createElement("span");
+      el.className = "tw";
+      el.style.cssText = `left:${rand(2, 96)}%;top:${rand(2, 96)}%;width:${s}px;height:${s}px;animation-delay:${-rand(0, 4)}s;animation-duration:${rand(2.4, 4.6)}s`;
+      el.innerHTML = '<svg><use href="#sparkle"/></svg>';
+      tw.appendChild(el);
+    }
+  }
+
+  /* ---------- Tanggal ---------- */
   const wedding = new Date(C.weddingDate);
+  const weddingEnd = C.weddingEnd
+    ? new Date(C.weddingEnd)
+    : new Date(wedding.getTime() + 4 * 3600 * 1000);
   const dateLong = wedding.toLocaleDateString("id-ID", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: C.timezone || "Asia/Jakarta",
   });
 
   /* ---------- Nama tamu dari URL: ?to=Nama+Tamu ---------- */
-  const guest = new URLSearchParams(location.search).get("to");
+  const guest = (new URLSearchParams(location.search).get("to") || "").slice(
+    0,
+    80,
+  );
   if (guest) setText("guestName", guest);
   const rsvpName = $("rsvpName");
   if (guest && rsvpName) rsvpName.value = guest;
 
   /* ---------- Isi data dasar ---------- */
-  setText("coverBride", C.bride.nickname);
-  setText("coverGroom", C.groom.nickname);
+  const bn = C.bride.nickname,
+    gn = C.groom.nickname;
+  setText("coverBride", bn);
+  setText("coverGroom", gn);
   setText("coverDate", dateLong);
   setText("heroDate", dateLong);
   setText("letterDate", dateLong);
-  setText(
-    "sealText",
-    // (C.bride.nickname[0] || "") + "&" + (C.groom.nickname[0] || ""),
-    (C.groom.nickname[0] || "") + (C.bride.nickname[0] || ""),
-  );
-  document
-    .querySelectorAll(".brideName")
-    .forEach((e) => (e.textContent = C.bride.nickname));
-  document
-    .querySelectorAll(".groomName")
-    .forEach((e) => (e.textContent = C.groom.nickname));
+  setText("sealText", (gn[0] || "") + (bn[0] || ""));
+  document.querySelectorAll(".brideName").forEach((e) => (e.textContent = bn));
+  document.querySelectorAll(".groomName").forEach((e) => (e.textContent = gn));
   setText("heroQuote", '"' + C.heroQuote + '"');
   setText("heroQuoteSource", C.heroQuoteSource);
   setText("brideFull", C.bride.fullName);
   setText("groomFull", C.groom.fullName);
   setText("brideParents", C.bride.parents);
   setText("groomParents", C.groom.parents);
+  setText("brideRole", C.bride.role || "");
+  setText("groomRole", C.groom.role || "");
+  setText("closingText", C.closing);
+  setText("hashtag", C.hashtag);
+  setText("tagline", C.tagline || "");
+  if (C.coverLabel) setText("coverLabel", C.coverLabel);
+  if (C.heroLabel) setText("heroLabel", C.heroLabel);
+  document.title = "Undangan Pernikahan " + bn + " & " + gn;
+
+  /* ---------- Foto ---------- */
+  const hp = C.heroPhotos || {};
   $("bridePhoto").src = C.bride.photo;
   $("groomPhoto").src = C.groom.photo;
+  $("heroLeft").src = hp.left || C.bride.photo;
+  $("heroRight").src = hp.right || C.groom.photo;
+  $("heroCenter").src = hp.center || C.cover.image;
+  $("letterPhoto").src = C.cover.letterPhoto || C.cover.image;
+
   [
     ["brideIg", C.bride.instagram],
     ["groomIg", C.groom.instagram],
@@ -83,42 +173,48 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     a.textContent = ig;
     a.href = "https://instagram.com/" + ig.replace("@", "");
   });
-  setText("closingText", C.closing);
-  if (C.coverLabel) setText("coverLabel", C.coverLabel);
-  if (C.heroLabel) setText("heroLabel", C.heroLabel);
-  setText("proverb", C.proverb || "");
-  setText("brideRole", C.bride.role || "");
-  setText("groomRole", C.groom.role || "");
-  setText("hashtag", C.hashtag);
-  document.title =
-    "Undangan Pernikahan " + C.bride.nickname + " & " + C.groom.nickname;
 
-  /* ---------- Latar cover (gambar atau video) ---------- */
+  /* ---------- Latar cover ---------- */
   const coverBg = $("coverBg");
   if (C.cover.backgroundType === "video") {
     const v = document.createElement("video");
     v.src = C.cover.video;
-    v.autoplay = true;
-    v.loop = true;
-    v.muted = true;
-    v.playsInline = true;
+    v.autoplay = v.loop = v.muted = v.playsInline = true;
     v.setAttribute("playsinline", "");
+    v.addEventListener("error", () => coverBg.classList.add("noimg"));
     coverBg.appendChild(v);
   } else {
+    const probe = new Image();
+    probe.onerror = () => {
+      coverBg.style.removeProperty("background-image");
+      coverBg.classList.add("noimg");
+    };
+    probe.src = C.cover.image;
     coverBg.style.backgroundImage = 'url("' + C.cover.image + '")';
+  }
+  const closingBg = $("closingBg");
+  if (C.closingPhoto) {
+    const probe = new Image();
+    probe.onerror = () => {
+      closingBg.style.removeProperty("background-image");
+      closingBg.classList.add("noimg");
+    };
+    probe.src = C.closingPhoto;
+    closingBg.style.backgroundImage = 'url("' + C.closingPhoto + '")';
   }
 
   /* ---------- Acara ---------- */
   $("eventsWrap").innerHTML = C.events
     .map(
-      (e) => `
-    <div class="event-card reveal">
+      (e, i) => `
+    <div class="event-card reveal" style="--d:${i * 0.12}s">
+      <div class="ev-ic"><svg><use href="#${i % 2 ? "daisy" : "rose"}"/></svg></div>
       <h3>${esc(e.title)}</h3>
-      <p>${esc(e.dateText)}</p>
-      <p>${esc(e.timeText)}</p>
+      <p class="ev-date">${esc(e.dateText)}</p>
+      <p class="ev-time">${esc(e.timeText)}</p>
       <p class="place">${esc(e.place)}</p>
       <p class="addr">${esc(e.address)}</p>
-      <a class="btn small" href="${esc(e.mapUrl)}" target="_blank" rel="noopener">&#128205; Lihat Lokasi</a>
+      <a class="btn small" href="${esc(safeUrl(e.mapUrl))}" target="_blank" rel="noopener">Lihat Lokasi</a>
     </div>`,
     )
     .join("");
@@ -128,30 +224,36 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     .map(
       (s) => `
     <div class="tl-item reveal">
-      <span class="tl-year">${esc(s.year)}</span>
-      <h3>${esc(s.title)}</h3>
-      <p>${esc(s.text)}</p>
+      ${s.photo ? `<div class="tl-photo ph"><img src="${esc(s.photo)}" alt="${esc(s.title)}" loading="lazy" decoding="async"></div>` : ""}
+      <div class="tl-body">
+        <span class="tl-year">${esc(s.year)}</span>
+        <h3>${esc(s.title)}</h3>
+        <p>${esc(s.text)}</p>
+      </div>
     </div>`,
     )
     .join("");
 
-  /* ---------- Galeri: slideshow + lightbox ---------- */
+  /* ---------- Galeri: mosaik + pita foto + lightbox ---------- */
   const photos = C.gallery || [];
-  const slider = $("slider"),
-    slidesEl = $("slides"),
-    thumbsEl = $("slThumbs");
-  const bar = $("slBar"),
-    countEl = $("slCount"),
-    playBtn = $("slPlay");
-  const interval = Math.max(1500, C.galleryInterval || 4000);
-  let idx = 0,
-    slides = [],
-    thumbs = [];
-  let hovering = false,
-    dragging = false,
-    inView = false,
-    lbOpen = false;
-  let userPaused = C.galleryAutoplay === false;
+  if (!photos.length) {
+    $("gallery").remove();
+    $("marquee").remove();
+  } else {
+    $("mosaic").innerHTML = photos
+      .map(
+        (src, i) =>
+          `<figure class="tile ph${i % 6 === 0 ? " big" : ""}" data-i="${i}" tabindex="0" role="button" aria-label="Perbesar foto ${i + 1}"><img src="${esc(src)}" alt="Foto galeri ${i + 1}" loading="lazy" decoding="async" draggable="false"></figure>`,
+      )
+      .join("");
+    const strip = photos
+      .map(
+        (src, i) =>
+          `<figure class="mq ph${i % 2 ? " alt" : ""}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" draggable="false"></figure>`,
+      )
+      .join("");
+    $("marquee").innerHTML = `<div class="track">${strip}${strip}</div>`;
+  }
 
   const lb = $("lightbox"),
     lbImg = $("lbImg");
@@ -160,13 +262,11 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     lbIndex = (i + photos.length) % photos.length;
     lbImg.src = photos[lbIndex];
     lb.classList.add("open");
-    lbOpen = true;
-    syncPause();
+    lb.setAttribute("aria-hidden", "false");
   };
   const closeLb = () => {
     lb.classList.remove("open");
-    lbOpen = false;
-    syncPause();
+    lb.setAttribute("aria-hidden", "true");
   };
   lb.querySelector(".lb-close").onclick = closeLb;
   lb.querySelector(".lb-prev").onclick = () => showLb(lbIndex - 1);
@@ -180,170 +280,47 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     if (e.key === "ArrowLeft") showLb(lbIndex - 1);
     if (e.key === "ArrowRight") showLb(lbIndex + 1);
   });
-
-  // Slideshow berhenti sementara saat disentuh / di-hover, di luar layar, atau lightbox terbuka
-  function syncPause() {
-    slider.classList.toggle(
-      "paused",
-      hovering || dragging || !inView || lbOpen || document.hidden,
-    );
-  }
-  function renderPlay() {
-    const auto = !userPaused && photos.length > 1;
-    slider.classList.toggle("autoplay", auto);
-    playBtn.innerHTML = userPaused ? "&#9654;" : "&#10074;&#10074;";
-    playBtn.setAttribute("aria-pressed", String(!userPaused));
-    restartBar();
-  }
-  function restartBar() {
-    bar.style.animation = "none";
-    void bar.offsetWidth; // paksa reflow agar animasi mulai dari awal
-    bar.style.animation = "";
-  }
-  function go(i) {
-    idx = (i + photos.length) % photos.length;
-    slides.forEach((s, k) => s.classList.toggle("active", k === idx));
-    thumbs.forEach((t, k) => {
-      t.classList.toggle("active", k === idx);
-      if (k === idx) {
-        thumbsEl.scrollTo({
-          left: t.offsetLeft - (thumbsEl.clientWidth - t.clientWidth) / 2,
-          behavior: "smooth",
-        });
+  const mosaic = $("mosaic");
+  if (mosaic) {
+    const pick = (e) => {
+      const t = e.target.closest(".tile");
+      if (t) showLb(+t.dataset.i);
+    };
+    mosaic.addEventListener("click", pick);
+    mosaic.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        pick(e);
       }
     });
-    countEl.textContent = idx + 1 + " / " + photos.length;
-    restartBar();
   }
+  // geser jari di lightbox
+  let lx = 0;
+  lb.addEventListener("pointerdown", (e) => (lx = e.clientX));
+  lb.addEventListener("pointerup", (e) => {
+    const dx = e.clientX - lx;
+    if (Math.abs(dx) > 50) showLb(lbIndex + (dx < 0 ? 1 : -1));
+  });
 
-  if (!photos.length) {
-    $("gallery").remove();
-  } else {
-    slidesEl.innerHTML = photos
-      .map(
-        (src, i) =>
-          `<figure class="slide"><img src="${esc(src)}" alt="Foto galeri ${i + 1}" draggable="false"${i ? ' loading="lazy"' : ""}></figure>`,
-      )
-      .join("");
-    thumbsEl.innerHTML = photos
-      .map(
-        (src, i) =>
-          `<button type="button" data-i="${i}" aria-label="Lihat foto ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy" draggable="false"></button>`,
-      )
-      .join("");
-    slides = [...slidesEl.children];
-    thumbs = [...thumbsEl.children];
-    slider.style.setProperty("--iv", interval + "ms");
-    slider.style.setProperty("--kb", interval + 1200 + "ms");
-    if (photos.length < 2) slider.classList.add("single");
-
-    go(0);
-    renderPlay();
-    syncPause();
-
-    // Foto berikutnya otomatis ketika bilah progres selesai
-    bar.addEventListener("animationend", () => go(idx + 1));
-
-    slider.querySelector(".sl-prev").onclick = () => go(idx - 1);
-    slider.querySelector(".sl-next").onclick = () => go(idx + 1);
-    playBtn.onclick = () => {
-      userPaused = !userPaused;
-      renderPlay();
-    };
-    thumbsEl.addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (b) go(+b.dataset.i);
-    });
-    slider.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") go(idx - 1);
-      if (e.key === "ArrowRight") go(idx + 1);
-    });
-
-    // Geser jari / mouse; ketuk foto = layar penuh
-    let sx = 0,
-      moved = false;
-    slider.addEventListener("mouseenter", () => {
-      hovering = true;
-      syncPause();
-    });
-    slider.addEventListener("mouseleave", () => {
-      hovering = false;
-      syncPause();
-    });
-    slider.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".sl-btn, .sl-play")) return;
-      sx = e.clientX;
-      moved = false;
-      dragging = true;
-      syncPause();
-    });
-    slider.addEventListener("pointermove", (e) => {
-      if (dragging && Math.abs(e.clientX - sx) > 8) moved = true;
-    });
-    slider.addEventListener("pointerup", (e) => {
-      if (!dragging) return;
-      dragging = false;
-      const dx = e.clientX - sx;
-      if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1));
-      syncPause();
-    });
-    slider.addEventListener("pointercancel", () => {
-      dragging = false;
-      syncPause();
-    });
-    slidesEl.addEventListener("click", () => {
-      if (!moved) showLb(idx);
-    });
-
-    new IntersectionObserver(
-      (entries) => {
-        inView = entries[0].isIntersecting;
-        syncPause();
-      },
-      { threshold: 0.35 },
-    ).observe(slider);
-    document.addEventListener("visibilitychange", syncPause);
-  }
-
-  /* ---------- Video prewedding ---------- */
-  // const videoSec = $("videoSec");
-  // if (!C.video.enabled) {
-  //   videoSec.remove();
-  // } else if (C.video.type === "youtube" && C.video.youtubeId) {
-  //   $("videoBox").innerHTML =
-  //     `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(C.video.youtubeId)}?rel=0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
-  // } else {
-  //   $("videoBox").innerHTML =
-  //     `<video controls playsinline preload="metadata" poster="${esc(C.video.poster || "")}" src="${esc(C.video.src)}"></video>`;
-  // }
-  /* ---------- Video prewedding ---------- */
+  /* ---------- Video ---------- */
   const videoSec = $("videoSec");
-
   if (!C.video.enabled) {
     videoSec.remove();
   } else if (C.video.type === "youtube" && C.video.youtubeId) {
-    $("videoBox").innerHTML = `
-    <iframe
-      src="https://www.youtube.com/embed/${encodeURIComponent(C.video.youtubeId)}?autoplay=1&mute=1&rel=0"
-      title="Video Prewedding"
-      allow="autoplay; encrypted-media; picture-in-picture"
-      allowfullscreen
-      loading="lazy">
-    </iframe>
-  `;
+    $("videoBox").innerHTML =
+      `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(C.video.youtubeId)}?rel=0" title="Video Prewedding" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
   } else {
-    $("videoBox").innerHTML = `
-    <video
-      controls
-      autoplay
-      muted
-      loop
-      playsinline
-      preload="auto"
-      poster="${esc(C.video.poster || "")}"
-      src="${esc(C.video.src)}">
-    </video>
-  `;
+    $("videoBox").innerHTML =
+      `<video controls muted loop playsinline preload="metadata" poster="${esc(C.video.poster || "")}" src="${esc(C.video.src)}"></video>`;
+    const vid = $("videoBox").querySelector("video");
+    // putar otomatis (tanpa suara) hanya saat terlihat di layar
+    new IntersectionObserver(
+      (en) => {
+        if (en[0].isIntersecting) vid.play().catch(() => {});
+        else vid.pause();
+      },
+      { threshold: 0.5 },
+    ).observe(vid);
   }
 
   /* ---------- Hadiah ---------- */
@@ -376,14 +353,13 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       if (!b) return;
       const text = b.dataset.num;
       const done = () => toast("Berhasil disalin");
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+      if (navigator.clipboard && navigator.clipboard.writeText)
         navigator.clipboard
           .writeText(text)
           .then(done, () => fallbackCopy(text, done));
-      } else fallbackCopy(text, done);
+      else fallbackCopy(text, done);
     });
   }
-
   function fallbackCopy(text, cb) {
     const t = document.createElement("textarea");
     t.value = text;
@@ -395,28 +371,24 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     } catch (_) {}
     t.remove();
   }
-
   function toast(msg) {
     const t = $("toast");
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => t.classList.remove("show"), 2000);
+    toast._t = setTimeout(() => t.classList.remove("show"), 2200);
   }
 
-  /* ---------- Simpan ke kalender (Google Calendar) ---------- */
+  /* ---------- Simpan ke kalender ---------- */
   const fmt = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-  const end = new Date(wedding.getTime() + 4 * 3600 * 1000);
   $("saveDate").href =
     "https://calendar.google.com/calendar/render?action=TEMPLATE" +
     "&text=" +
-    encodeURIComponent(
-      "Pernikahan " + C.bride.nickname + " & " + C.groom.nickname,
-    ) +
+    encodeURIComponent("Pernikahan " + bn + " & " + gn) +
     "&dates=" +
     fmt(wedding) +
     "/" +
-    fmt(end) +
+    fmt(weddingEnd) +
     "&location=" +
     encodeURIComponent(
       C.events[0] ? C.events[0].place + ", " + C.events[0].address : "",
@@ -424,164 +396,116 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   /* ---------- Countdown ---------- */
   const pad = (n) => String(n).padStart(2, "0");
+  let timer = null;
   function tick() {
     const diff = wedding - new Date();
     if (diff <= 0) {
       $("countdownBox").innerHTML =
-        '<p class="script big">Hari bahagia telah tiba</p>';
-      return clearInterval(timer);
+        '<p class="script big gold-text">Hari bahagia telah tiba</p>';
+      clearInterval(timer);
+      return;
     }
     $("cdDays").textContent = pad(Math.floor(diff / 864e5));
     $("cdHours").textContent = pad(Math.floor(diff / 36e5) % 24);
     $("cdMins").textContent = pad(Math.floor(diff / 6e4) % 60);
     $("cdSecs").textContent = pad(Math.floor(diff / 1e3) % 60);
   }
-  const timer = setInterval(tick, 1000);
+  timer = setInterval(tick, 1000);
   tick();
 
-  /* ---------- RSVP dan Buku Tamu menggunakan Supabase ---------- */
-
+  /* ---------- RSVP & Buku Tamu (Supabase, aman bila CDN gagal) ---------- */
+  const S = C.supabase || {};
+  let sb = null;
+  try {
+    if (window.supabase && S.url && S.key)
+      sb = window.supabase.createClient(S.url, S.key);
+  } catch (err) {
+    console.warn("Supabase tidak dapat diinisialisasi:", err);
+  }
   const guestbookList = $("guestbookList");
   const rsvpForm = $("rsvpForm");
-
-  // Format tanggal dari database
-  function formatTanggal(tanggal) {
-    return new Date(tanggal).toLocaleDateString("id-ID", {
+  const fmtTgl = (t) =>
+    new Date(t).toLocaleDateString("id-ID", {
       day: "numeric",
       month: "short",
       year: "numeric",
     });
-  }
+  const emptyMsg = (t) =>
+    (guestbookList.innerHTML = `<p class="guestbook-empty">${t}</p>`);
 
-  // Menampilkan ucapan dari Supabase
   async function loadGuestbook() {
-    guestbookList.innerHTML = '<p class="guestbook-empty">Memuat ucapan...</p>';
-
-    const { data, error } = await supabaseClient
-      .from("konfirmasi_kehadiran")
-      .select("*")
-      .order("created_at", { ascending: false });
-
+    if (!sb) return emptyMsg("Ucapan belum dapat dimuat saat ini.");
+    emptyMsg("Memuat ucapan...");
+    let q = sb
+      .from(S.table || "konfirmasi_kehadiran")
+      .select("nama,status,ucapan,created_at")
+      .order("created_at", { ascending: false })
+      .limit(S.limit || 100);
+    if (S.invitationId) q = q.eq("invitation_id", S.invitationId);
+    const { data, error } = await q;
     if (error) {
       console.error("Gagal mengambil data:", error);
-
-      guestbookList.innerHTML =
-        '<p class="guestbook-empty">Ucapan belum dapat dimuat. Silakan coba kembali.</p>';
-
-      return;
+      return emptyMsg("Ucapan belum dapat dimuat. Silakan coba kembali.");
     }
-
-    if (!data || data.length === 0) {
-      guestbookList.innerHTML =
-        '<p class="guestbook-empty">Jadilah yang pertama menyampaikan ucapan dan doa.</p>';
-
-      return;
-    }
-
+    if (!data || !data.length)
+      return emptyMsg("Jadilah yang pertama menyampaikan ucapan dan doa.");
     guestbookList.innerHTML = data
       .map(
-        (entry) => `
+        (en) => `
         <article class="guestbook-entry">
-          <div class="guestbook-avatar">
-            ${esc((entry.nama || "?").trim().charAt(0).toUpperCase())}
-          </div>
-
+          <div class="guestbook-avatar">${esc((en.nama || "?").trim().charAt(0).toUpperCase())}</div>
           <div class="guestbook-entry-body">
-            <div class="guestbook-entry-top">
-              <strong>${esc(entry.nama)}</strong>
-              <span>${esc(formatTanggal(entry.created_at))}</span>
-            </div>
-
-            <span class="guestbook-status">
-              ${esc(entry.status)}
-            </span>
-
-            <p>${esc(
-              entry.ucapan ||
-                "Semoga menjadi keluarga yang sakinah, mawaddah, warahmah.",
-            )}</p>
+            <div class="guestbook-entry-top"><strong>${esc(en.nama)}</strong><span>${esc(fmtTgl(en.created_at))}</span></div>
+            <span class="guestbook-status">${esc(en.status)}</span>
+            <p>${esc(en.ucapan || "Semoga menjadi keluarga yang sakinah, mawaddah, warahmah.")}</p>
           </div>
-
-          <span class="guestbook-sparkle">✦</span>
-        </article>
-      `,
+        </article>`,
       )
       .join("");
   }
 
-  // Mengirim RSVP dan ucapan ke Supabase
   rsvpForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-
     const name = $("rsvpName").value.trim();
     const status = $("rsvpStatus").value;
     const message = $("rsvpMsg").value.trim();
+    if (!name) return toast("Silakan masukkan nama Anda");
+    if (name.length < 2 || name.length > 100)
+      return toast("Nama harus 2 sampai 100 karakter");
+    if (message.length > 1000) return toast("Ucapan maksimal 1000 karakter");
+    if (!sb)
+      return toast(
+        "Layanan konfirmasi belum tersedia. Silakan coba lagi nanti.",
+      );
 
-    if (!name) {
-      toast("Silakan masukkan nama Anda");
-      return;
-    }
-
-    if (name.length < 2 || name.length > 100) {
-      toast("Nama harus terdiri dari 2 sampai 100 karakter");
-      return;
-    }
-
-    if (message.length > 1000) {
-      toast("Ucapan maksimal 1000 karakter");
-      return;
-    }
-
-    const submitButton = rsvpForm.querySelector('button[type="submit"]');
-
-    const buttonText = submitButton.textContent;
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Mengirim...";
-
+    const btn = rsvpForm.querySelector('button[type="submit"]');
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Mengirim...";
     try {
-      const { error } = await supabaseClient
-        .from("konfirmasi_kehadiran")
-        .insert([
-          {
-            nama: name,
-            status: status,
-            ucapan: message,
-          },
-        ]);
-
+      const row = { nama: name, status, ucapan: message };
+      if (S.invitationId) row.invitation_id = S.invitationId;
+      const { error } = await sb
+        .from(S.table || "konfirmasi_kehadiran")
+        .insert([row]);
       if (error) {
         console.error("Gagal menyimpan RSVP:", error);
         toast("Gagal mengirim konfirmasi. Silakan coba kembali.");
         return;
       }
-
-      // Muat ulang daftar ucapan dari database
       await loadGuestbook();
-
-      // Kosongkan formulir
       rsvpForm.reset();
-
-      if (guest) {
-        $("rsvpName").value = guest;
-      }
-
+      if (guest) $("rsvpName").value = guest;
       toast("Konfirmasi dan ucapan berhasil dikirim!");
-
-      guestbookList.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-    } catch (error) {
-      console.error("Kesalahan koneksi Supabase:", error);
+      guestbookList.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (err) {
+      console.error("Kesalahan koneksi:", err);
       toast("Koneksi bermasalah. Silakan coba kembali.");
     } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = buttonText;
+      btn.disabled = false;
+      btn.textContent = label;
     }
   });
-
-  // Tampilkan ucapan saat halaman dibuka
   loadGuestbook();
 
   /* ---------- Musik ---------- */
@@ -617,18 +541,64 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     }
   });
 
-  /* ---------- Buka undangan (animasi amplop) ---------- */
+  /* ---------- Konfeti & kelopak saat amplop dibuka ---------- */
+  function burst(x, y, count) {
+    if (reduceMotion || !document.body.animate) return;
+    const cols = [
+      "#d6304f",
+      "#f4768b",
+      "#ffd3da",
+      "#8aa66f",
+      "#c9dcb0",
+      "#e8c76f",
+      "#fff",
+    ];
+    const reach = window.innerWidth < 600 ? 190 : 340;
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement("span");
+      const kind = ["rect", "dot", "petal"][i % 3];
+      s.className = "confetti " + kind;
+      s.style.left = x + "px";
+      s.style.top = y + "px";
+      s.style.background = cols[Math.floor(Math.random() * cols.length)];
+      document.body.appendChild(s);
+      const a = rand(0, Math.PI * 2),
+        d = rand(70, reach);
+      const dx = Math.cos(a) * d,
+        dy = Math.sin(a) * d - 90,
+        rot = rand(-540, 540);
+      s.animate(
+        [
+          { transform: "translate(0,0) rotate(0) scale(.3)", opacity: 1 },
+          {
+            transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(1)`,
+            opacity: 1,
+            offset: 0.45,
+          },
+          {
+            transform: `translate(${dx * 1.15}px,${dy + 300}px) rotate(${rot * 2}deg) scale(.9)`,
+            opacity: 0,
+          },
+        ],
+        {
+          duration: rand(1700, 2700),
+          easing: "cubic-bezier(.2,.7,.3,1)",
+          fill: "forwards",
+        },
+      ).onfinish = () => s.remove();
+    }
+  }
+
+  /* ---------- Buka undangan ---------- */
   let opened = false;
-  const reduceMotion =
-    window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function openInvitation() {
     if (opened) return;
     opened = true;
     const cover = $("cover");
-    cover.classList.add("opening"); // tutup amplop terbuka, surat naik
+    cover.classList.add("opening");
+    const r = $("openBtn").getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 50);
 
-    // Musik harus dimulai langsung dari klik pengguna
     if (C.music.enabled) {
       musicBtn.classList.remove("hidden");
       audio
@@ -639,18 +609,17 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     $("main").classList.remove("hidden");
     $("bottomNav").classList.remove("hidden");
 
-    // Setelah animasi amplop selesai, cover memudar dan isi undangan terlihat
+    if (!reduceMotion)
+      setTimeout(() => burst(innerWidth / 2, innerHeight * 0.35, 60), 1500);
     setTimeout(
       () => {
         cover.classList.add("open");
         document.body.classList.remove("locked");
         window.scrollTo(0, 0);
         initReveal();
-        setTimeout(() => {
-          cover.style.display = "none";
-        }, 1100);
+        setTimeout(() => (cover.style.display = "none"), 1300);
       },
-      reduceMotion ? 150 : 2300,
+      reduceMotion ? 150 : 3000,
     );
   }
   $("openBtn").addEventListener("click", (e) => {
@@ -662,37 +631,34 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   /* ---------- Animasi scroll + menu aktif ---------- */
   function initReveal() {
     const io = new IntersectionObserver(
-      (entries) => {
+      (entries) =>
         entries.forEach((en) => {
           if (en.isIntersecting) {
             en.target.classList.add("show");
             io.unobserve(en.target);
           }
-        });
-      },
-      { threshold: 0.15 },
+        }),
+      { threshold: 0.12 },
     );
     document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
     const links = document.querySelectorAll(".bottom-nav a");
-    const sections = [...links].map((a) =>
-      document.querySelector(a.getAttribute("href")),
-    );
     const so = new IntersectionObserver(
-      (entries) => {
+      (entries) =>
         entries.forEach((en) => {
-          if (en.isIntersecting) {
+          if (en.isIntersecting)
             links.forEach((l) =>
               l.classList.toggle(
                 "active",
                 l.getAttribute("href") === "#" + en.target.id,
               ),
             );
-          }
-        });
-      },
-      { threshold: 0.5 },
+        }),
+      { threshold: 0.4 },
     );
-    sections.forEach((s) => s && so.observe(s));
+    links.forEach((a) => {
+      const s = document.querySelector(a.getAttribute("href"));
+      if (s) so.observe(s);
+    });
   }
 })();
