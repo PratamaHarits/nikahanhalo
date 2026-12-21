@@ -7,7 +7,7 @@ const CONFIG = {
   /* ---------- Umum ---------- */
   timezone: "Asia/Jakarta", // dipakai untuk menampilkan tanggal
   coverLabel: "The Wedding of",
-  heroLabel: "Dengan rahmat dan ridho Allah SWT",
+  heroLabel: "Dengan menyebut nama Allah SWT",
   tagline: "Two hearts, one beautiful story",
 
   /* ---------- Data Mempelai ---------- */
@@ -156,6 +156,6 @@ const CONFIG = {
 
   /* ---------- Penutup ---------- */
   closing:
-    "Merupakan kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kedua mempelai. Terima kasih atas segala doa dan kehadirannya.",
+    "Merupakan kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kami. Terima kasih atas segala doa dan kehadirannya.",
   hashtag: "#nikahanhalo",
 };
