@@ -7,7 +7,7 @@ const CONFIG = {
   /* ---------- Umum ---------- */
   timezone: "Asia/Jakarta", // dipakai untuk menampilkan tanggal
   coverLabel: "The Wedding of",
-  heroLabel: "",
+  heroLabel: "Dengan rahmat dan ridho Allah SWT",
   tagline: "Two hearts, one beautiful story",
 
   /* ---------- Data Mempelai ---------- */
