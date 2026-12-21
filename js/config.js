@@ -7,7 +7,7 @@ const CONFIG = {
   /* ---------- Umum ---------- */
   timezone: "Asia/Jakarta", // dipakai untuk menampilkan tanggal
   coverLabel: "The Wedding of",
-  heroLabel: "Kami Mengundang Bapak/Ibu/Saudara/i",
+  heroLabel: "Bismillahirrahmanirrahim",
   tagline: "Two hearts, one beautiful story",
 
   /* ---------- Data Mempelai ---------- */
@@ -22,7 +22,7 @@ const CONFIG = {
   groom: {
     nickname: "Harits",
     role: "Mempelai Pria",
-    fullName: "Muhammad Harits Pratama, S.Kom, M.Kom",
+    fullName: "Muhammad Harits Pratama, M.Kom",
     parents: "Putra Tunggal dari Bapak Ramadhanus & Ibu Suciati Sulaiman",
     photo: "assets/images/groom.jpeg",
     instagram: "@pratama_rits",
@@ -82,19 +82,19 @@ const CONFIG = {
       year: "2025",
       title: "Titik Temu",
       photo: "assets/images/gallery-2.JPG",
-      text: "Setiap buku memiliki lembar pertama, dan lembar pertama buku kami tertulis pada tahun 2025. Dengan harapan memulai perjalanan baru, takdir mempertemukan kami di sebuah stasiun kereta. Siapa sangka, di tengah riuh langkah penumpang dan kereta yang datang silih berganti, tersimpan sebuah pertemuan yang kelak menjadi titik temu dua hati.",
+      text: "Setiap buku memiliki lembar pertama, dan lembar pertama buku kami tertulis pada tahun 2025. Dengan harapan memulai perjalanan baru, takdir mempertemukan kami di sebuah stasiun kereta. Siapa sangka, di tengah riuh langkah penumpang dan kereta yang silih berganti, tersirat sebuah pertemuan yang kelak menjadi titik temu dua hati.",
     },
     {
       year: "2026",
       title: "Niat yang Baik",
       photo: "assets/images/gallery-3.jpeg",
-      text: "Di hangatnya suasana Idulfitri, kami memantapkan hati untuk melangkah ke arah yang lebih pasti. Dengan bekal ridha Allah SWT dan niat yang tulus, kami memberanikan diri bersilaturahmi kepada kedua orang tua. Alhamdulillah, niat baik itu disambut dengan baik, dan terjalinlah silaturahmi yang lebih luas antara dua keluarga.",
+      text: "Di hangatnya suasana Idulfitri, kami memantapkan hati untuk melangkah ke arah yang lebih pasti. Dengan bekal ridha Allah SWT dan niat yang tulus, kami memberanikan diri bersilaturahmi kepada kedua orang tua. Alhamdulillah, niat yang baik disambut dengan baik, dan terjalinlah silaturahmi yang lebih luas antara dua keluarga.",
     },
     {
       year: "2027",
-      title: "Dua Keluarga Bertemu",
+      title: "Menyatukan Doa",
       photo: "assets/images/gallery-4.jpeg",
-      text: "Pada Sabtu, 9 Januari 2027, keluarga besar kami berkumpul dengan satu maksud dan tujuan. Bukan sekadar pertemuan dua keluarga, melainkan penyatuan doa, harapan, dan restu untuk mengiringi langkah kami menuju ikatan yang lebih sakral.",
+      text: "Pada Sabtu, 9 Januari 2027, keluarga besar kami berkumpul dengan satu maksud dan tujuan. Bukan sekadar pertemuan dua keluarga, melainkan menyatukan doa, harapan, dan restu untuk mengiringi langkah kami menuju ikatan yang lebih sakral.",
     },
     {
       year: "2027",
